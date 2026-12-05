@@ -29,11 +29,14 @@ class ADFS:
         terrain: Sequence[TerrainFeature] = (),
         spectral: Sequence[SpectralRegion] = (),
         temporal: Sequence[SurfaceChange] = (),
+        observations: Sequence[ObservationMetadata] = (),
     ) -> UnifiedAsteroidDataPackage:
+        """``observations`` lists every ingested observation, including ones no model used."""
+
         return UnifiedAsteroidDataPackage(
             mission=dict(mission),
             asteroid=dict(asteroid),
-            observations=self._observations(terrain, spectral, temporal),
+            observations=self._observations(observations, terrain, spectral, temporal),
             terrain=tuple(terrain),
             spectral=tuple(spectral),
             temporal=tuple(temporal),
@@ -42,8 +45,10 @@ class ADFS:
         )
 
     @staticmethod
-    def _observations(terrain, spectral, temporal) -> tuple[ObservationMetadata, ...]:
+    def _observations(ingested, terrain, spectral, temporal) -> tuple[ObservationMetadata, ...]:
         seen: dict[str, ObservationMetadata] = {}
+        for metadata in ingested:
+            seen.setdefault(metadata.observation_id, metadata)
         for record in (*terrain, *spectral):
             seen.setdefault(record.observation.observation_id, record.observation)
         for change in temporal:

@@ -35,4 +35,5 @@ class ATIMOSPipeline:
             terrain=self.terrain_model.analyse(observations) if self.terrain_model else (),
             spectral=self.spectral_model.analyse(observations) if self.spectral_model else (),
             temporal=self.observation_model.analyse(observations) if self.observation_model else (),
+            observations=[observation.metadata for observation in observations],
         )

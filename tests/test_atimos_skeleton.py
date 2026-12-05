@@ -93,6 +93,11 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(package.spectral, ())
         self.assertEqual(package.associations, ())
 
+    def test_pipeline_keeps_observations_without_model_output(self) -> None:
+        observation = Observation(ObservationKind.MULTISPECTRAL, Path("ovirs.fits"), EARLY, REGION)
+        package = ATIMOSPipeline().run([observation], {"id": "OSIRIS-REx"}, {"name": "Bennu"})
+        self.assertEqual(package.observations, (EARLY,))
+
 
 if __name__ == "__main__":
     unittest.main()
