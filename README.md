@@ -292,3 +292,32 @@ Unified Asteroid Data Package
 ```
 
 The exact storage format and serialization strategy of the package are not yet fixed. They should be chosen to preserve spatial references, per-model outputs, confidence values, and processing provenance, and to remain readable by downstream visualization, analysis, and export tools.
+
+---
+
+# Repository Structure
+
+The code skeleton mirrors the architecture above. Only ATICM and the ADFS
+association/packaging basics are implemented; the other modules define their
+output records and model interfaces so they can be built independently.
+
+```text
+configs/terrain_taxonomy.json   Reviewed terrain labels used by ATICM
+data/raw/                       Source imagery
+src/
+├── ATICM/                      Terrain imaging classifier (first runnable model)
+└── atimos/
+    ├── core/                   SpatialReference, ObservationMetadata, ProcessingMetadata
+    ├── ingestion/              Observation, ObservationKind, ObservationSource
+    ├── terrain/                TerrainFeature, TerrainModel, ATICM adapter
+    ├── spectral/               SpectralRegion, SpectralModel          (interface only)
+    ├── observation/            SurfaceChange, ObservationModel        (interface only)
+    ├── adfs/                   ADFS fusion: association by region, confidence, provenance
+    ├── package/                UnifiedAsteroidDataPackage, CrossModelAssociation
+    ├── visualization/          Text summary                           (plots to come)
+    ├── export/                 JSON export
+    └── pipeline.py             ATIMOSPipeline: observations -> models -> ADFS -> package
+tests/
+```
+
+Run the tests from the repository root with `python -m unittest discover -s tests`.
