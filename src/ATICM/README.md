@@ -29,7 +29,9 @@ ATICM accepts labelled two-dimensional raster images in these formats:
 
 Every source image is converted to RGB before it reaches the model. This keeps
 the neural-network input consistent even when a source is grayscale or
-contains an alpha channel.
+contains an alpha channel. 16-bit and floating-point grayscale rasters are
+rescaled to 8 bits first (see `preprocessing/images.py`) instead of being
+clipped at 255.
 
 Use the following directory layout:
 
@@ -216,9 +218,10 @@ Run `python -m ATICM.main train --help` or
 | `loaders.py` | Dataset discovery, validation, splitting, and PyTorch data loaders. |
 | `data_ingestion/manifest.py` | Taxonomy validation and image/metadata provenance manifests. |
 | `preprocessing/features.py` | Training and inference image transforms. |
+| `preprocessing/images.py` | Bit-depth-aware conversion of source rasters to 8-bit RGB. |
 | `ai_models/terrain_classifier.py` | CNN architecture. |
 | `training.py` | Metrics, device selection, train/evaluate loop, and checkpoint creation. |
-| `main.py` | Command-line `train` and `predict` workflows. |
+| `main.py` | Command-line `manifest`, `train`, `evaluate`, and `predict` workflows. |
 
 ## Current Boundary
 
