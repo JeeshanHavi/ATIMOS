@@ -1,0 +1,11 @@
+{
+  "version": "0.1.0",
+  "description": "Provisional ATICM terrain taxonomy. Update only through a reviewed labelling decision.",
+  "classes": [
+    {"id": "boulder", "display_name": "Boulder", "description": "An isolated or clustered positive-relief rock feature distinguishable from surrounding regolith."},
+    {"id": "crater", "display_name": "Crater", "description": "An impact-related circular or elliptical depression, including a discernible rim when visible."},
+    {"id": "ridge", "display_name": "Ridge", "description": "An elongated positive-relief landform or crest."},
+    {"id": "smooth_regolith", "display_name": "Smooth Regolith", "description": "A comparatively smooth, fine-grained surface region without a dominant discrete feature."},
+    {"id": "fracture", "display_name": "Fracture", "description": "A visible linear or curvilinear surface discontinuity, crack, or lineament."}
+  ]
+}

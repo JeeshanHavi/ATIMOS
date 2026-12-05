@@ -1,0 +1,252 @@
+"""Command-line entry point for training and using the ATICM baseline model."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import random
+from dataclasses import asdict
+from pathlib import Path
+
+import numpy as np
+import torch
+from PIL import Image
+from torch import nn
+
+from .ai_models import TerrainClassifier
+from .config import DataConfig, ModelConfig, TrainingConfig
+from .data_ingestion import build_manifest, load_taxonomy, write_manifest
+from .loaders import build_dataloaders, discover_dataset
+from .preprocessing import build_inference_transform
+from .training import classification_report, resolve_device, run_epoch, save_checkpoint
+
+
+def _set_seed(seed: int) -> None:
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(seed)
+
+
+def _checkpoint(path: Path, device: torch.device) -> dict:
+    try:
+        return torch.load(path, map_location=device, weights_only=False)
+    except TypeError:  # Supports PyTorch releases before weights_only existed.
+        return torch.load(path, map_location=device)
+
+
+def _checkpoint_model(path: Path, device: torch.device) -> tuple[dict, TerrainClassifier]:
+    checkpoint = _checkpoint(path, device)
+    class_names = tuple(checkpoint["class_names"])
+    model = TerrainClassifier(len(class_names), ModelConfig(**checkpoint["model_config"])).to(device)
+    model.load_state_dict(checkpoint["model_state"])
+    model.eval()
+    return checkpoint, model
+
+
+def train(arguments: argparse.Namespace) -> None:
+    data_config = DataConfig(
+        root=arguments.data_dir,
+        image_size=arguments.image_size,
+        batch_size=arguments.batch_size,
+        validation_fraction=arguments.validation_fraction,
+        num_workers=arguments.num_workers,
+        seed=arguments.seed,
+    )
+    model_config = ModelConfig(
+        base_channels=arguments.base_channels,
+        dropout=arguments.dropout,
+    )
+    training_config = TrainingConfig(
+        epochs=arguments.epochs,
+        learning_rate=arguments.learning_rate,
+        weight_decay=arguments.weight_decay,
+        device=arguments.device,
+    )
+    model_config.validate()
+    training_config.validate()
+    _set_seed(data_config.seed)
+
+    bundle = discover_dataset(data_config)
+    loaders = build_dataloaders(bundle, data_config)
+    device = resolve_device(training_config.device)
+    model = TerrainClassifier(len(bundle.class_names), model_config).to(device)
+    criterion = nn.CrossEntropyLoss()
+    optimizer = torch.optim.AdamW(
+        model.parameters(),
+        lr=training_config.learning_rate,
+        weight_decay=training_config.weight_decay,
+    )
+
+    output_directory = arguments.output_dir
+    output_directory.mkdir(parents=True, exist_ok=True)
+    checkpoint_path = output_directory / "best.pt"
+    history: list[dict] = []
+    best_accuracy = -1.0
+    for epoch in range(1, training_config.epochs + 1):
+        train_metrics = run_epoch(model, loaders.train, criterion, device, optimizer)
+        validation_metrics = run_epoch(model, loaders.validation, criterion, device)
+        record = {
+            "epoch": epoch,
+            "train": asdict(train_metrics),
+            "validation": asdict(validation_metrics),
+        }
+        history.append(record)
+        print(
+            f"epoch {epoch:03d}/{training_config.epochs} "
+            f"train_loss={train_metrics.loss:.4f} train_acc={train_metrics.accuracy:.3f} "
+            f"val_loss={validation_metrics.loss:.4f} val_acc={validation_metrics.accuracy:.3f}"
+        )
+        if validation_metrics.accuracy > best_accuracy:
+            best_accuracy = validation_metrics.accuracy
+            save_checkpoint(
+                checkpoint_path,
+                model,
+                bundle.class_names,
+                model_config,
+                data_config.image_size,
+                epoch,
+                validation_metrics,
+            )
+
+    run_summary = {
+        "classes": bundle.class_names,
+        "device": str(device),
+        "data_config": {**asdict(data_config), "root": str(data_config.root)},
+        "model_config": asdict(model_config),
+        "training_config": asdict(training_config),
+        "history": history,
+        "best_checkpoint": str(checkpoint_path),
+    }
+    best_checkpoint, best_model = _checkpoint_model(checkpoint_path, device)
+    run_summary["evaluation"] = classification_report(
+        best_model, loaders.validation, tuple(best_checkpoint["class_names"]), device
+    )
+    (output_directory / "metrics.json").write_text(
+        json.dumps(run_summary, indent=2), encoding="utf-8"
+    )
+    (output_directory / "evaluation.json").write_text(
+        json.dumps(run_summary["evaluation"], indent=2), encoding="utf-8"
+    )
+    print(f"Saved best checkpoint to {checkpoint_path}")
+
+
+def manifest(arguments: argparse.Namespace) -> None:
+    taxonomy = load_taxonomy(arguments.taxonomy)
+    dataset_manifest = build_manifest(arguments.data_dir, taxonomy, arguments.metadata_csv)
+    write_manifest(dataset_manifest, arguments.output)
+    print(
+        f"Wrote {dataset_manifest['record_count']} dataset records to {arguments.output} "
+        f"using taxonomy {taxonomy.version}."
+    )
+
+
+def evaluate(arguments: argparse.Namespace) -> None:
+    device = resolve_device(arguments.device)
+    checkpoint, model = _checkpoint_model(arguments.checkpoint, device)
+    class_names = tuple(checkpoint["class_names"])
+    data_config = DataConfig(
+        root=arguments.data_dir,
+        image_size=int(checkpoint["image_size"]),
+        batch_size=arguments.batch_size,
+        validation_fraction=arguments.validation_fraction,
+        num_workers=arguments.num_workers,
+        seed=arguments.seed,
+    )
+    bundle = discover_dataset(data_config)
+    if bundle.class_names != class_names:
+        raise ValueError(
+            "Dataset class order does not match the checkpoint. "
+            f"Expected {class_names}; found {bundle.class_names}."
+        )
+    report = classification_report(
+        model, build_dataloaders(bundle, data_config).validation, class_names, device
+    )
+    output = arguments.output or arguments.checkpoint.parent / "evaluation.json"
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(report, indent=2), encoding="utf-8")
+    print(json.dumps(report, indent=2))
+    print(f"Saved evaluation report to {output}")
+
+
+def predict(arguments: argparse.Namespace) -> None:
+    if arguments.top_k < 1:
+        raise ValueError("top_k must be positive.")
+    device = resolve_device(arguments.device)
+    checkpoint, model = _checkpoint_model(arguments.checkpoint, device)
+    class_names = tuple(checkpoint["class_names"])
+
+    with Image.open(arguments.image) as source:
+        image = source.convert("RGB")
+    tensor = build_inference_transform(int(checkpoint["image_size"]))(image).unsqueeze(0)
+    with torch.inference_mode():
+        probabilities = torch.softmax(model(tensor.to(device)), dim=1)[0].cpu()
+    ranked_indices = probabilities.argsort(descending=True)[: arguments.top_k].tolist()
+    result = {
+        "image": str(arguments.image),
+        "checkpoint": str(arguments.checkpoint),
+        "predictions": [
+            {"class": class_names[index], "confidence": round(float(probabilities[index]), 6)}
+            for index in ranked_indices
+        ],
+    }
+    print(json.dumps(result, indent=2))
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description="Train or run the ATICM terrain classifier.")
+    commands = parser.add_subparsers(dest="command", required=True)
+
+    ingestion = commands.add_parser("manifest", help="Create a dataset provenance manifest.")
+    ingestion.add_argument("--data-dir", type=Path, required=True)
+    ingestion.add_argument("--taxonomy", type=Path, default=Path("configs/terrain_taxonomy.json"))
+    ingestion.add_argument("--metadata-csv", type=Path)
+    ingestion.add_argument(
+        "--output", type=Path, default=Path("data/interim/terrain_manifest.json")
+    )
+    ingestion.set_defaults(handler=manifest)
+
+    training = commands.add_parser("train", help="Train on labelled terrain image folders.")
+    training.add_argument("--data-dir", type=Path, required=True)
+    training.add_argument("--output-dir", type=Path, default=Path("models/aticm"))
+    training.add_argument("--epochs", type=int, default=20)
+    training.add_argument("--batch-size", type=int, default=16)
+    training.add_argument("--image-size", type=int, default=224)
+    training.add_argument("--validation-fraction", type=float, default=0.2)
+    training.add_argument("--learning-rate", type=float, default=1e-3)
+    training.add_argument("--weight-decay", type=float, default=1e-4)
+    training.add_argument("--base-channels", type=int, default=32)
+    training.add_argument("--dropout", type=float, default=0.25)
+    training.add_argument("--device", default="auto")
+    training.add_argument("--num-workers", type=int, default=0)
+    training.add_argument("--seed", type=int, default=42)
+    training.set_defaults(handler=train)
+
+    evaluation = commands.add_parser("evaluate", help="Create class-aware validation metrics.")
+    evaluation.add_argument("--checkpoint", type=Path, required=True)
+    evaluation.add_argument("--data-dir", type=Path, required=True)
+    evaluation.add_argument("--output", type=Path)
+    evaluation.add_argument("--batch-size", type=int, default=16)
+    evaluation.add_argument("--validation-fraction", type=float, default=0.2)
+    evaluation.add_argument("--device", default="auto")
+    evaluation.add_argument("--num-workers", type=int, default=0)
+    evaluation.add_argument("--seed", type=int, default=42)
+    evaluation.set_defaults(handler=evaluate)
+
+    inference = commands.add_parser("predict", help="Classify one terrain image.")
+    inference.add_argument("--checkpoint", type=Path, required=True)
+    inference.add_argument("--image", type=Path, required=True)
+    inference.add_argument("--top-k", type=int, default=3)
+    inference.add_argument("--device", default="auto")
+    inference.set_defaults(handler=predict)
+    return parser
+
+
+def main() -> None:
+    arguments = build_parser().parse_args()
+    arguments.handler(arguments)
+
+
+if __name__ == "__main__":
+    main()
