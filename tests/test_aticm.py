@@ -86,6 +86,11 @@ class ATICMSmokeTests(unittest.TestCase):
         reflectance = Image.fromarray(np.full((8, 8), 0.5, dtype=np.float32), mode="F")
         self.assertEqual(int(np.asarray(to_rgb(reflectance))[0, 0, 0]), 128)
 
+    def test_missing_float_pixels_do_not_compress_contrast(self) -> None:
+        values = np.array([[100.0, 200.0], [np.nan, 150.0]], dtype=np.float32)
+        rgb = np.asarray(to_rgb(Image.fromarray(values, mode="F")))[..., 0]
+        self.assertEqual(rgb.tolist(), [[0, 255], [0, 128]])
+
     def test_val_directory_is_not_a_class_without_train_directory(self) -> None:
         with tempfile.TemporaryDirectory() as temporary_directory:
             root = Path(temporary_directory)
