@@ -12,6 +12,7 @@ from torch.utils.data import DataLoader, Dataset
 
 from .config import DataConfig
 from .preprocessing.features import build_inference_transform, build_training_transform
+from .preprocessing.images import to_rgb
 
 SUPPORTED_IMAGE_SUFFIXES = frozenset({".bmp", ".jpeg", ".jpg", ".png", ".tif", ".tiff", ".webp"})
 
@@ -46,7 +47,7 @@ class TerrainImageDataset(Dataset[tuple[torch.Tensor, int]]):
         record = self.records[index]
         try:
             with Image.open(record.path) as source:
-                image = source.convert("RGB")
+                image = to_rgb(source)
         except (OSError, ValueError) as error:
             raise RuntimeError(f"Unable to decode image: {record.path}") from error
 
@@ -158,7 +159,7 @@ def discover_dataset(config: DataConfig) -> DatasetBundle:
     _require_images_for_every_class(train_records, class_names, "train")
 
     validation_directory = root / "val"
-    if validation_directory.is_dir():
+    if train_directory != root and validation_directory.is_dir():
         validation_names = _class_names(validation_directory)
         if validation_names != class_names:
             raise DatasetLayoutError(

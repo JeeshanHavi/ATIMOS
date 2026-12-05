@@ -10,8 +10,8 @@ requires-python = ">=3.10"
 dependencies = [
     "numpy",
     "Pillow",
-    "torch",
-    "torchvision",
+    "torch>=1.13",
+    "torchvision>=0.14",
 ]
 
 [tool.setuptools.packages.find]

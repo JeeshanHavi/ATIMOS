@@ -291,4 +291,4 @@ Unified Asteroid Data Package
 └── Processing Provenance
 ```
 
-The exact storage format and serialization
+The exact storage format and serialization strategy of the package are not yet fixed. They should be chosen to preserve spatial references, per-model outputs, confidence values, and processing provenance, and to remain readable by downstream visualization, analysis, and export tools.

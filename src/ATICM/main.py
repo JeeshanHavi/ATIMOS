@@ -17,7 +17,7 @@ from .ai_models import TerrainClassifier
 from .config import DataConfig, ModelConfig, TrainingConfig
 from .data_ingestion import build_manifest, load_taxonomy, write_manifest
 from .loaders import build_dataloaders, discover_dataset
-from .preprocessing import build_inference_transform
+from .preprocessing import build_inference_transform, to_rgb
 from .training import classification_report, resolve_device, run_epoch, save_checkpoint
 
 
@@ -30,10 +30,9 @@ def _set_seed(seed: int) -> None:
 
 
 def _checkpoint(path: Path, device: torch.device) -> dict:
-    try:
-        return torch.load(path, map_location=device, weights_only=False)
-    except TypeError:  # Supports PyTorch releases before weights_only existed.
-        return torch.load(path, map_location=device)
+    # weights_only=True refuses to unpickle arbitrary objects, so a tampered
+    # checkpoint cannot execute code when it is loaded.
+    return torch.load(path, map_location=device, weights_only=True)
 
 
 def _checkpoint_model(path: Path, device: torch.device) -> tuple[dict, TerrainClassifier]:
@@ -178,7 +177,7 @@ def predict(arguments: argparse.Namespace) -> None:
     class_names = tuple(checkpoint["class_names"])
 
     with Image.open(arguments.image) as source:
-        image = source.convert("RGB")
+        image = to_rgb(source)
     tensor = build_inference_transform(int(checkpoint["image_size"]))(image).unsqueeze(0)
     with torch.inference_mode():
         probabilities = torch.softmax(model(tensor.to(device)), dim=1)[0].cpu()
