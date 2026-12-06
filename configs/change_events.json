@@ -1,0 +1,12 @@
+{
+  "version": "0.1.0",
+  "description": "Provisional AGSOM surface-change taxonomy. Update only through a reviewed event-labelling decision.",
+  "classes": [
+    {"id": "no_change", "display_name": "No Detectable Change", "description": "The two observations are consistent within photometric and registration noise; no surface change is inferred."},
+    {"id": "dust_migration", "display_name": "Dust Migration", "description": "Albedo or texture change consistent with mobile regolith dust, without discrete geomorphic modification."},
+    {"id": "micro_impact", "display_name": "Micro-Impact", "description": "A new small crater, ejecta pattern, or impact-related albedo feature appearing between observations."},
+    {"id": "mass_movement", "display_name": "Mass Movement", "description": "Slope failure, boulder displacement, or landslide-like change in surface geometry or texture."},
+    {"id": "exposure_change", "display_name": "Exposure / Emplacement Change", "description": "New material exposed or buried (e.g. scarp retreat, block overturning) altering the local surface."},
+    {"id": "anomalous_change", "display_name": "Anomalous Change", "description": "A statistically significant change that does not match any catalogued event type; flagged for review."}
+  ]
+}

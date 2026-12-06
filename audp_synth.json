@@ -1,0 +1,363 @@
+{
+  "format_version": 1,
+  "created_at": "2026-12-05T20:29:16.284924+00:00",
+  "mission_metadata": {},
+  "asteroid_metadata": {},
+  "observation_records": [],
+  "terrain_intelligence": {
+    "record_count": 3,
+    "records": [
+      {
+        "finding_id": "aticm-fce45b58f928",
+        "module": "aticm",
+        "kind": "terrain_classification",
+        "label": "boulder",
+        "confidence": 0.991673,
+        "spatial": null,
+        "observed_at": null,
+        "source_ref": "models\\aticm_synth\\best.pt",
+        "raw_output": {
+          "image": "data\\processed\\terrain_synth\\val\\boulder\\boulder_000.png",
+          "checkpoint": "models\\aticm_synth\\best.pt",
+          "predictions": [
+            {
+              "class": "boulder",
+              "confidence": 0.991673
+            },
+            {
+              "class": "crater",
+              "confidence": 0.008077
+            },
+            {
+              "class": "ridge",
+              "confidence": 0.000222
+            }
+          ]
+        },
+        "processing": {
+          "rank": 1
+        }
+      },
+      {
+        "finding_id": "aticm-247bb1d6db84",
+        "module": "aticm",
+        "kind": "terrain_classification",
+        "label": "crater",
+        "confidence": 0.008077,
+        "spatial": null,
+        "observed_at": null,
+        "source_ref": "models\\aticm_synth\\best.pt",
+        "raw_output": {
+          "image": "data\\processed\\terrain_synth\\val\\boulder\\boulder_000.png",
+          "checkpoint": "models\\aticm_synth\\best.pt",
+          "predictions": [
+            {
+              "class": "boulder",
+              "confidence": 0.991673
+            },
+            {
+              "class": "crater",
+              "confidence": 0.008077
+            },
+            {
+              "class": "ridge",
+              "confidence": 0.000222
+            }
+          ]
+        },
+        "processing": {
+          "rank": 2
+        }
+      },
+      {
+        "finding_id": "aticm-d5e14f684883",
+        "module": "aticm",
+        "kind": "terrain_classification",
+        "label": "ridge",
+        "confidence": 0.000222,
+        "spatial": null,
+        "observed_at": null,
+        "source_ref": "models\\aticm_synth\\best.pt",
+        "raw_output": {
+          "image": "data\\processed\\terrain_synth\\val\\boulder\\boulder_000.png",
+          "checkpoint": "models\\aticm_synth\\best.pt",
+          "predictions": [
+            {
+              "class": "boulder",
+              "confidence": 0.991673
+            },
+            {
+              "class": "crater",
+              "confidence": 0.008077
+            },
+            {
+              "class": "ridge",
+              "confidence": 0.000222
+            }
+          ]
+        },
+        "processing": {
+          "rank": 3
+        }
+      }
+    ]
+  },
+  "spectral_intelligence": {
+    "record_count": 3,
+    "records": [
+      {
+        "finding_id": "amimm-2e196770a44e",
+        "module": "amimm",
+        "kind": "mineral_classification",
+        "label": "pyroxene",
+        "confidence": 0.996026,
+        "spatial": null,
+        "observed_at": null,
+        "source_ref": "models\\amimm_synth\\best.pt",
+        "raw_output": {
+          "spectrum": "data\\processed\\spectral_synth\\val\\pyroxene\\pyroxene_000.csv",
+          "checkpoint": "models\\amimm_synth\\best.pt",
+          "predictions": [
+            {
+              "class": "pyroxene",
+              "confidence": 0.996026
+            },
+            {
+              "class": "plagioclase",
+              "confidence": 0.00314
+            },
+            {
+              "class": "olivine",
+              "confidence": 0.000532
+            }
+          ]
+        },
+        "processing": {
+          "rank": 1
+        }
+      },
+      {
+        "finding_id": "amimm-1f896d0c07be",
+        "module": "amimm",
+        "kind": "mineral_classification",
+        "label": "plagioclase",
+        "confidence": 0.00314,
+        "spatial": null,
+        "observed_at": null,
+        "source_ref": "models\\amimm_synth\\best.pt",
+        "raw_output": {
+          "spectrum": "data\\processed\\spectral_synth\\val\\pyroxene\\pyroxene_000.csv",
+          "checkpoint": "models\\amimm_synth\\best.pt",
+          "predictions": [
+            {
+              "class": "pyroxene",
+              "confidence": 0.996026
+            },
+            {
+              "class": "plagioclase",
+              "confidence": 0.00314
+            },
+            {
+              "class": "olivine",
+              "confidence": 0.000532
+            }
+          ]
+        },
+        "processing": {
+          "rank": 2
+        }
+      },
+      {
+        "finding_id": "amimm-2b1b9e07cf2c",
+        "module": "amimm",
+        "kind": "mineral_classification",
+        "label": "olivine",
+        "confidence": 0.000532,
+        "spatial": null,
+        "observed_at": null,
+        "source_ref": "models\\amimm_synth\\best.pt",
+        "raw_output": {
+          "spectrum": "data\\processed\\spectral_synth\\val\\pyroxene\\pyroxene_000.csv",
+          "checkpoint": "models\\amimm_synth\\best.pt",
+          "predictions": [
+            {
+              "class": "pyroxene",
+              "confidence": 0.996026
+            },
+            {
+              "class": "plagioclase",
+              "confidence": 0.00314
+            },
+            {
+              "class": "olivine",
+              "confidence": 0.000532
+            }
+          ]
+        },
+        "processing": {
+          "rank": 3
+        }
+      }
+    ]
+  },
+  "temporal_intelligence": {
+    "record_count": 3,
+    "records": [
+      {
+        "finding_id": "agsom-ef7f9cb85fe6",
+        "module": "agsom",
+        "kind": "change_event",
+        "label": "micro_impact",
+        "confidence": 0.459304,
+        "spatial": null,
+        "observed_at": null,
+        "source_ref": "models\\agsom_synth\\best.pt",
+        "raw_output": {
+          "before": "data\\processed\\observations_synth\\val\\micro_impact\\pair_000\\before.png",
+          "after": "data\\processed\\observations_synth\\val\\micro_impact\\pair_000\\after.png",
+          "checkpoint": "models\\agsom_synth\\best.pt",
+          "predictions": [
+            {
+              "class": "micro_impact",
+              "confidence": 0.459304
+            },
+            {
+              "class": "mass_movement",
+              "confidence": 0.411661
+            },
+            {
+              "class": "exposure_change",
+              "confidence": 0.125976
+            }
+          ]
+        },
+        "processing": {
+          "rank": 1
+        }
+      },
+      {
+        "finding_id": "agsom-187d8c0ac42e",
+        "module": "agsom",
+        "kind": "change_event",
+        "label": "mass_movement",
+        "confidence": 0.411661,
+        "spatial": null,
+        "observed_at": null,
+        "source_ref": "models\\agsom_synth\\best.pt",
+        "raw_output": {
+          "before": "data\\processed\\observations_synth\\val\\micro_impact\\pair_000\\before.png",
+          "after": "data\\processed\\observations_synth\\val\\micro_impact\\pair_000\\after.png",
+          "checkpoint": "models\\agsom_synth\\best.pt",
+          "predictions": [
+            {
+              "class": "micro_impact",
+              "confidence": 0.459304
+            },
+            {
+              "class": "mass_movement",
+              "confidence": 0.411661
+            },
+            {
+              "class": "exposure_change",
+              "confidence": 0.125976
+            }
+          ]
+        },
+        "processing": {
+          "rank": 2
+        }
+      },
+      {
+        "finding_id": "agsom-ed6b525bc090",
+        "module": "agsom",
+        "kind": "change_event",
+        "label": "exposure_change",
+        "confidence": 0.125976,
+        "spatial": null,
+        "observed_at": null,
+        "source_ref": "models\\agsom_synth\\best.pt",
+        "raw_output": {
+          "before": "data\\processed\\observations_synth\\val\\micro_impact\\pair_000\\before.png",
+          "after": "data\\processed\\observations_synth\\val\\micro_impact\\pair_000\\after.png",
+          "checkpoint": "models\\agsom_synth\\best.pt",
+          "predictions": [
+            {
+              "class": "micro_impact",
+              "confidence": 0.459304
+            },
+            {
+              "class": "mass_movement",
+              "confidence": 0.411661
+            },
+            {
+              "class": "exposure_change",
+              "confidence": 0.125976
+            }
+          ]
+        },
+        "processing": {
+          "rank": 3
+        }
+      }
+    ]
+  },
+  "cross_model_associations": [
+    {
+      "association_id": "unlocated",
+      "member_finding_ids": [
+        "aticm-fce45b58f928",
+        "aticm-247bb1d6db84",
+        "aticm-d5e14f684883",
+        "amimm-2e196770a44e",
+        "amimm-1f896d0c07be",
+        "amimm-2b1b9e07cf2c",
+        "agsom-ef7f9cb85fe6",
+        "agsom-187d8c0ac42e",
+        "agsom-ed6b525bc090"
+      ],
+      "modules": [
+        "agsom",
+        "amimm",
+        "aticm"
+      ],
+      "labels": [
+        "boulder",
+        "crater",
+        "exposure_change",
+        "mass_movement",
+        "micro_impact",
+        "olivine",
+        "plagioclase",
+        "pyroxene",
+        "ridge"
+      ],
+      "label_agreement": false,
+      "aggregated_confidence": 0.33295677777777777
+    }
+  ],
+  "confidence_and_quality": {
+    "mean_finding_confidence": 0.33295677777777777,
+    "finding_count": 9,
+    "association_count": 1
+  },
+  "processing_provenance": {
+    "fusion_system": "ADFS",
+    "fusion_version": 1,
+    "modules": [
+      "agsom",
+      "amimm",
+      "aticm"
+    ],
+    "finding_ids": [
+      "aticm-fce45b58f928",
+      "aticm-247bb1d6db84",
+      "aticm-d5e14f684883",
+      "amimm-2e196770a44e",
+      "amimm-1f896d0c07be",
+      "amimm-2b1b9e07cf2c",
+      "agsom-ef7f9cb85fe6",
+      "agsom-187d8c0ac42e",
+      "agsom-ed6b525bc090"
+    ]
+  }
+}

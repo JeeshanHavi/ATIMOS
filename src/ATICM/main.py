@@ -192,6 +192,19 @@ def predict(arguments: argparse.Namespace) -> None:
         ],
     }
     print(json.dumps(result, indent=2))
+    if arguments.finding_output is not None:
+        from ADFS import findings_from_predictions, write_findings
+
+        findings = findings_from_predictions(
+            module="aticm",
+            kind="terrain_classification",
+            predictions=result["predictions"],
+            id_seed=f"{arguments.image}:{arguments.checkpoint}",
+            source_ref=str(arguments.checkpoint),
+            raw_output=result,
+        )
+        write_findings(findings, arguments.finding_output)
+        print(f"Wrote {len(findings)} ADFS findings to {arguments.finding_output}")
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -239,6 +252,11 @@ def build_parser() -> argparse.ArgumentParser:
     inference.add_argument("--image", type=Path, required=True)
     inference.add_argument("--top-k", type=int, default=3)
     inference.add_argument("--device", default="auto")
+    inference.add_argument(
+        "--finding-output",
+        type=Path,
+        help="Optional path to write ADFS finding JSON for this prediction.",
+    )
     inference.set_defaults(handler=predict)
     return parser
 

@@ -1,0 +1,277 @@
+{
+  "classes": [
+    "carbonate",
+    "hydrated_phyllosilicate",
+    "metal_opx",
+    "olivine",
+    "plagioclase",
+    "pyroxene"
+  ],
+  "device": "cpu",
+  "data_config": {
+    "root": "data\\processed\\spectral_synth",
+    "band_count": 200,
+    "batch_size": 32,
+    "validation_fraction": 0.2,
+    "num_workers": 0,
+    "seed": 42
+  },
+  "model_config": {
+    "base_channels": 32,
+    "dropout": 0.25
+  },
+  "training_config": {
+    "epochs": 10,
+    "learning_rate": 0.001,
+    "weight_decay": 0.0001,
+    "device": "auto"
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "train": {
+        "loss": 0.7079077813360426,
+        "accuracy": 0.7777777777777778,
+        "samples": 360
+      },
+      "validation": {
+        "loss": 2.21460067431132,
+        "accuracy": 0.2833333333333333,
+        "samples": 120
+      }
+    },
+    {
+      "epoch": 2,
+      "train": {
+        "loss": 0.1090154371327824,
+        "accuracy": 0.9916666666666667,
+        "samples": 360
+      },
+      "validation": {
+        "loss": 4.7942427635192875,
+        "accuracy": 0.16666666666666666,
+        "samples": 120
+      }
+    },
+    {
+      "epoch": 3,
+      "train": {
+        "loss": 0.03326266747381952,
+        "accuracy": 1.0,
+        "samples": 360
+      },
+      "validation": {
+        "loss": 1.6307472944259644,
+        "accuracy": 0.4,
+        "samples": 120
+      }
+    },
+    {
+      "epoch": 4,
+      "train": {
+        "loss": 0.02012422059973081,
+        "accuracy": 1.0,
+        "samples": 360
+      },
+      "validation": {
+        "loss": 0.25030762801567713,
+        "accuracy": 0.95,
+        "samples": 120
+      }
+    },
+    {
+      "epoch": 5,
+      "train": {
+        "loss": 0.010776962753799227,
+        "accuracy": 1.0,
+        "samples": 360
+      },
+      "validation": {
+        "loss": 0.047196527322133384,
+        "accuracy": 0.9833333333333333,
+        "samples": 120
+      }
+    },
+    {
+      "epoch": 6,
+      "train": {
+        "loss": 0.008692580854727162,
+        "accuracy": 1.0,
+        "samples": 360
+      },
+      "validation": {
+        "loss": 0.02229141993448138,
+        "accuracy": 0.9916666666666667,
+        "samples": 120
+      }
+    },
+    {
+      "epoch": 7,
+      "train": {
+        "loss": 0.008694427646696567,
+        "accuracy": 1.0,
+        "samples": 360
+      },
+      "validation": {
+        "loss": 0.004756555721784631,
+        "accuracy": 1.0,
+        "samples": 120
+      }
+    },
+    {
+      "epoch": 8,
+      "train": {
+        "loss": 0.007702689472999838,
+        "accuracy": 1.0,
+        "samples": 360
+      },
+      "validation": {
+        "loss": 0.007032463637491067,
+        "accuracy": 1.0,
+        "samples": 120
+      }
+    },
+    {
+      "epoch": 9,
+      "train": {
+        "loss": 0.006486078310343955,
+        "accuracy": 1.0,
+        "samples": 360
+      },
+      "validation": {
+        "loss": 0.00402678221774598,
+        "accuracy": 1.0,
+        "samples": 120
+      }
+    },
+    {
+      "epoch": 10,
+      "train": {
+        "loss": 0.004475179004172484,
+        "accuracy": 1.0,
+        "samples": 360
+      },
+      "validation": {
+        "loss": 0.00382308573462069,
+        "accuracy": 1.0,
+        "samples": 120
+      }
+    }
+  ],
+  "best_checkpoint": "models\\amimm_synth\\best.pt",
+  "evaluation": {
+    "samples": 120,
+    "accuracy": 1.0,
+    "classes": {
+      "carbonate": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 20
+      },
+      "hydrated_phyllosilicate": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 20
+      },
+      "metal_opx": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 20
+      },
+      "olivine": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 20
+      },
+      "plagioclase": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 20
+      },
+      "pyroxene": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 20
+      }
+    },
+    "macro_average": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "confusion_matrix": {
+      "rows_are_actual": [
+        "carbonate",
+        "hydrated_phyllosilicate",
+        "metal_opx",
+        "olivine",
+        "plagioclase",
+        "pyroxene"
+      ],
+      "columns_are_predicted": [
+        "carbonate",
+        "hydrated_phyllosilicate",
+        "metal_opx",
+        "olivine",
+        "plagioclase",
+        "pyroxene"
+      ],
+      "values": [
+        [
+          20,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          20,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          20,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          20,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          20,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          20
+        ]
+      ]
+    }
+  }
+}

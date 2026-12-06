@@ -1,0 +1,97 @@
+{
+  "findings": [
+    {
+      "finding_id": "amimm-2e196770a44e",
+      "module": "amimm",
+      "kind": "mineral_classification",
+      "label": "pyroxene",
+      "confidence": 0.996026,
+      "spatial": null,
+      "observed_at": null,
+      "source_ref": "models\\amimm_synth\\best.pt",
+      "raw_output": {
+        "spectrum": "data\\processed\\spectral_synth\\val\\pyroxene\\pyroxene_000.csv",
+        "checkpoint": "models\\amimm_synth\\best.pt",
+        "predictions": [
+          {
+            "class": "pyroxene",
+            "confidence": 0.996026
+          },
+          {
+            "class": "plagioclase",
+            "confidence": 0.00314
+          },
+          {
+            "class": "olivine",
+            "confidence": 0.000532
+          }
+        ]
+      },
+      "processing": {
+        "rank": 1
+      }
+    },
+    {
+      "finding_id": "amimm-1f896d0c07be",
+      "module": "amimm",
+      "kind": "mineral_classification",
+      "label": "plagioclase",
+      "confidence": 0.00314,
+      "spatial": null,
+      "observed_at": null,
+      "source_ref": "models\\amimm_synth\\best.pt",
+      "raw_output": {
+        "spectrum": "data\\processed\\spectral_synth\\val\\pyroxene\\pyroxene_000.csv",
+        "checkpoint": "models\\amimm_synth\\best.pt",
+        "predictions": [
+          {
+            "class": "pyroxene",
+            "confidence": 0.996026
+          },
+          {
+            "class": "plagioclase",
+            "confidence": 0.00314
+          },
+          {
+            "class": "olivine",
+            "confidence": 0.000532
+          }
+        ]
+      },
+      "processing": {
+        "rank": 2
+      }
+    },
+    {
+      "finding_id": "amimm-2b1b9e07cf2c",
+      "module": "amimm",
+      "kind": "mineral_classification",
+      "label": "olivine",
+      "confidence": 0.000532,
+      "spatial": null,
+      "observed_at": null,
+      "source_ref": "models\\amimm_synth\\best.pt",
+      "raw_output": {
+        "spectrum": "data\\processed\\spectral_synth\\val\\pyroxene\\pyroxene_000.csv",
+        "checkpoint": "models\\amimm_synth\\best.pt",
+        "predictions": [
+          {
+            "class": "pyroxene",
+            "confidence": 0.996026
+          },
+          {
+            "class": "plagioclase",
+            "confidence": 0.00314
+          },
+          {
+            "class": "olivine",
+            "confidence": 0.000532
+          }
+        ]
+      },
+      "processing": {
+        "rank": 3
+      }
+    }
+  ]
+}

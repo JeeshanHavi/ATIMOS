@@ -1,0 +1,12 @@
+{
+  "version": "0.1.0",
+  "description": "Provisional AMIMM mineral taxonomy. Update only through a reviewed spectral-labelling decision.",
+  "classes": [
+    {"id": "olivine", "display_name": "Olivine", "description": "Fe/Mg silicate with characteristic ~1.0 and ~2.0 um absorption doublet; common in primitive asteroidal material."},
+    {"id": "pyroxene", "display_name": "Pyroxene", "description": "Chain silicate with ~1 and ~2 um absorptions whose relative depths distinguish orthopyroxene from clinopyroxene."},
+    {"id": "plagioclase", "display_name": "Plagioclase", "description": "Framework silicate (feldspar) with a weaker, shifted ~1.2 um absorption and comparatively high albedo."},
+    {"id": "hydrated_phyllosilicate", "display_name": "Hydrated Phyllosilicate", "description": "Clay-group minerals showing a diagnostic ~2.7-3.0 um OH/H2O absorption feature."},
+    {"id": "carbonate", "display_name": "Carbonate", "description": "Carbonate minerals with ~2.3-2.5 and ~3.9-4.0 um absorption features; potential resource indicator."},
+    {"id": "metal_opx", "display_name": "Metal / Opaque", "description": "Spectrally featureless or reddened assemblages consistent with metal grains or opaque phases."}
+  ]
+}

@@ -1,0 +1,229 @@
+{
+  "classes": [
+    "boulder",
+    "crater",
+    "fracture",
+    "ridge",
+    "smooth_regolith"
+  ],
+  "device": "cpu",
+  "data_config": {
+    "root": "data\\processed\\terrain_synth",
+    "image_size": 96,
+    "batch_size": 16,
+    "validation_fraction": 0.2,
+    "num_workers": 0,
+    "seed": 42
+  },
+  "model_config": {
+    "base_channels": 32,
+    "dropout": 0.25
+  },
+  "training_config": {
+    "epochs": 8,
+    "learning_rate": 0.001,
+    "weight_decay": 0.0001,
+    "device": "auto"
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "train": {
+        "loss": 0.5683053159713745,
+        "accuracy": 0.815,
+        "samples": 200
+      },
+      "validation": {
+        "loss": 3.547286093831062,
+        "accuracy": 0.2,
+        "samples": 100
+      }
+    },
+    {
+      "epoch": 2,
+      "train": {
+        "loss": 0.13259582757949828,
+        "accuracy": 0.985,
+        "samples": 200
+      },
+      "validation": {
+        "loss": 1.2226729705929755,
+        "accuracy": 0.57,
+        "samples": 100
+      }
+    },
+    {
+      "epoch": 3,
+      "train": {
+        "loss": 0.08514556795358658,
+        "accuracy": 0.99,
+        "samples": 200
+      },
+      "validation": {
+        "loss": 0.4669020729511976,
+        "accuracy": 0.8,
+        "samples": 100
+      }
+    },
+    {
+      "epoch": 4,
+      "train": {
+        "loss": 0.06949900448322296,
+        "accuracy": 0.99,
+        "samples": 200
+      },
+      "validation": {
+        "loss": 0.7925911002978683,
+        "accuracy": 0.8,
+        "samples": 100
+      }
+    },
+    {
+      "epoch": 5,
+      "train": {
+        "loss": 0.199394358843565,
+        "accuracy": 0.955,
+        "samples": 200
+      },
+      "validation": {
+        "loss": 0.1847067170387527,
+        "accuracy": 0.91,
+        "samples": 100
+      }
+    },
+    {
+      "epoch": 6,
+      "train": {
+        "loss": 0.12124818876385689,
+        "accuracy": 0.97,
+        "samples": 200
+      },
+      "validation": {
+        "loss": 4.037487621726468,
+        "accuracy": 0.67,
+        "samples": 100
+      }
+    },
+    {
+      "epoch": 7,
+      "train": {
+        "loss": 0.06338554963469506,
+        "accuracy": 0.985,
+        "samples": 200
+      },
+      "validation": {
+        "loss": 0.21037234742194413,
+        "accuracy": 0.92,
+        "samples": 100
+      }
+    },
+    {
+      "epoch": 8,
+      "train": {
+        "loss": 0.046450273990631105,
+        "accuracy": 0.985,
+        "samples": 200
+      },
+      "validation": {
+        "loss": 0.008473833184689283,
+        "accuracy": 1.0,
+        "samples": 100
+      }
+    }
+  ],
+  "best_checkpoint": "models\\aticm_synth\\best.pt",
+  "evaluation": {
+    "samples": 100,
+    "accuracy": 1.0,
+    "classes": {
+      "boulder": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 20
+      },
+      "crater": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 20
+      },
+      "fracture": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 20
+      },
+      "ridge": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 20
+      },
+      "smooth_regolith": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 20
+      }
+    },
+    "macro_average": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "confusion_matrix": {
+      "rows_are_actual": [
+        "boulder",
+        "crater",
+        "fracture",
+        "ridge",
+        "smooth_regolith"
+      ],
+      "columns_are_predicted": [
+        "boulder",
+        "crater",
+        "fracture",
+        "ridge",
+        "smooth_regolith"
+      ],
+      "values": [
+        [
+          20,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          20,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          20,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          20,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          20
+        ]
+      ]
+    }
+  }
+}

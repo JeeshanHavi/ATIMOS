@@ -1,0 +1,100 @@
+{
+  "findings": [
+    {
+      "finding_id": "agsom-ef7f9cb85fe6",
+      "module": "agsom",
+      "kind": "change_event",
+      "label": "micro_impact",
+      "confidence": 0.459304,
+      "spatial": null,
+      "observed_at": null,
+      "source_ref": "models\\agsom_synth\\best.pt",
+      "raw_output": {
+        "before": "data\\processed\\observations_synth\\val\\micro_impact\\pair_000\\before.png",
+        "after": "data\\processed\\observations_synth\\val\\micro_impact\\pair_000\\after.png",
+        "checkpoint": "models\\agsom_synth\\best.pt",
+        "predictions": [
+          {
+            "class": "micro_impact",
+            "confidence": 0.459304
+          },
+          {
+            "class": "mass_movement",
+            "confidence": 0.411661
+          },
+          {
+            "class": "exposure_change",
+            "confidence": 0.125976
+          }
+        ]
+      },
+      "processing": {
+        "rank": 1
+      }
+    },
+    {
+      "finding_id": "agsom-187d8c0ac42e",
+      "module": "agsom",
+      "kind": "change_event",
+      "label": "mass_movement",
+      "confidence": 0.411661,
+      "spatial": null,
+      "observed_at": null,
+      "source_ref": "models\\agsom_synth\\best.pt",
+      "raw_output": {
+        "before": "data\\processed\\observations_synth\\val\\micro_impact\\pair_000\\before.png",
+        "after": "data\\processed\\observations_synth\\val\\micro_impact\\pair_000\\after.png",
+        "checkpoint": "models\\agsom_synth\\best.pt",
+        "predictions": [
+          {
+            "class": "micro_impact",
+            "confidence": 0.459304
+          },
+          {
+            "class": "mass_movement",
+            "confidence": 0.411661
+          },
+          {
+            "class": "exposure_change",
+            "confidence": 0.125976
+          }
+        ]
+      },
+      "processing": {
+        "rank": 2
+      }
+    },
+    {
+      "finding_id": "agsom-ed6b525bc090",
+      "module": "agsom",
+      "kind": "change_event",
+      "label": "exposure_change",
+      "confidence": 0.125976,
+      "spatial": null,
+      "observed_at": null,
+      "source_ref": "models\\agsom_synth\\best.pt",
+      "raw_output": {
+        "before": "data\\processed\\observations_synth\\val\\micro_impact\\pair_000\\before.png",
+        "after": "data\\processed\\observations_synth\\val\\micro_impact\\pair_000\\after.png",
+        "checkpoint": "models\\agsom_synth\\best.pt",
+        "predictions": [
+          {
+            "class": "micro_impact",
+            "confidence": 0.459304
+          },
+          {
+            "class": "mass_movement",
+            "confidence": 0.411661
+          },
+          {
+            "class": "exposure_change",
+            "confidence": 0.125976
+          }
+        ]
+      },
+      "processing": {
+        "rank": 3
+      }
+    }
+  ]
+}

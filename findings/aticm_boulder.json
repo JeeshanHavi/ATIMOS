@@ -1,0 +1,97 @@
+{
+  "findings": [
+    {
+      "finding_id": "aticm-fce45b58f928",
+      "module": "aticm",
+      "kind": "terrain_classification",
+      "label": "boulder",
+      "confidence": 0.991673,
+      "spatial": null,
+      "observed_at": null,
+      "source_ref": "models\\aticm_synth\\best.pt",
+      "raw_output": {
+        "image": "data\\processed\\terrain_synth\\val\\boulder\\boulder_000.png",
+        "checkpoint": "models\\aticm_synth\\best.pt",
+        "predictions": [
+          {
+            "class": "boulder",
+            "confidence": 0.991673
+          },
+          {
+            "class": "crater",
+            "confidence": 0.008077
+          },
+          {
+            "class": "ridge",
+            "confidence": 0.000222
+          }
+        ]
+      },
+      "processing": {
+        "rank": 1
+      }
+    },
+    {
+      "finding_id": "aticm-247bb1d6db84",
+      "module": "aticm",
+      "kind": "terrain_classification",
+      "label": "crater",
+      "confidence": 0.008077,
+      "spatial": null,
+      "observed_at": null,
+      "source_ref": "models\\aticm_synth\\best.pt",
+      "raw_output": {
+        "image": "data\\processed\\terrain_synth\\val\\boulder\\boulder_000.png",
+        "checkpoint": "models\\aticm_synth\\best.pt",
+        "predictions": [
+          {
+            "class": "boulder",
+            "confidence": 0.991673
+          },
+          {
+            "class": "crater",
+            "confidence": 0.008077
+          },
+          {
+            "class": "ridge",
+            "confidence": 0.000222
+          }
+        ]
+      },
+      "processing": {
+        "rank": 2
+      }
+    },
+    {
+      "finding_id": "aticm-d5e14f684883",
+      "module": "aticm",
+      "kind": "terrain_classification",
+      "label": "ridge",
+      "confidence": 0.000222,
+      "spatial": null,
+      "observed_at": null,
+      "source_ref": "models\\aticm_synth\\best.pt",
+      "raw_output": {
+        "image": "data\\processed\\terrain_synth\\val\\boulder\\boulder_000.png",
+        "checkpoint": "models\\aticm_synth\\best.pt",
+        "predictions": [
+          {
+            "class": "boulder",
+            "confidence": 0.991673
+          },
+          {
+            "class": "crater",
+            "confidence": 0.008077
+          },
+          {
+            "class": "ridge",
+            "confidence": 0.000222
+          }
+        ]
+      },
+      "processing": {
+        "rank": 3
+      }
+    }
+  ]
+}
