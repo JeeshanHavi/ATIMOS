@@ -291,4 +291,170 @@ Unified Asteroid Data Package
 └── Processing Provenance
 ```
 
-The exact storage format and serialization
+The exact storage format and serialization are defined by the **AUDP package** (`src/AUDP/package.py`, format version 1) — see below.
+
+---
+
+# Current Implementation Status
+
+The architecture above is now implemented as working code. All modules live under `src/` and run offline on CPU (CUDA is used automatically when available).
+
+| Module | Package | Status | What it does today |
+|---|---|---|---|
+| Terrain imaging AI | `src/ATICM/` | ✅ Working | Whole-image terrain classifier (PyTorch CNN, 5 classes), trained & evaluated |
+| Spectral/mineral AI | `src/AMIMM/` | ✅ Implemented | 1-D CNN over reflectance spectra (6 mineral classes), trained & evaluated |
+| Observation/change AI | `src/AGSOM/` | ✅ Implemented | Siamese before/after change detector (6 event classes), trained & evaluated |
+| Data fusion | `src/ADFS/` | ✅ Working | Spatial association + confidence aggregation → AUDP JSON |
+| Unified package | `src/AUDP/` | ✅ Working | AUDP schema, `load_audp`, `summarize_audp` (format_version 1) |
+| Visualization | `src/visualization/` | ✅ Working | AUDP → self-contained HTML report + JSON summary |
+
+> **Honest status:** all trained checkpoints are **synthetic-data smoke tests** (`models/*_synth/`). They validate the end-to-end pipeline — they are not scientific results on real asteroid data. See [Current Status & Scientific Boundaries](#current-status--scientific-boundaries) below.
+
+## Repository Layout
+
+```text
+ATIMOS/
+├── README.md                     ← this file
+├── pyproject.toml                ← packaging (src-layout, torch/Pillow/numpy deps)
+├── configs/                      ← taxonomy definitions (terrain / mineral / change events)
+├── src/
+│   ├── ATICM/                    ← terrain image classifier
+│   ├── AMIMM/                    ← spectral mineral classifier
+│   ├── AGSOM/                    ← temporal change detector
+│   ├── ADFS/                     ← fusion layer + AUDP builder CLI
+│   ├── AUDP/                     ← unified package schema
+│   └── visualization/            ← AUDP → HTML report / summary
+├── data/
+│   ├── raw/terrain_img/          ← unlabelled asteroid images (18 files)
+│   └── processed/                ← staging/, terrain_synth/, spectral_synth/, pairs_synth/
+├── models/                       ← trained checkpoints (best.pt, metrics.json, evaluation.json)
+├── docs/                         ← figures/, ATIMOS_Project_Documentation.docx
+├── notebooks/
+├── scripts/                      ← generate_synthetic.py, prepare_staging.py, gen_figures.py, build_docs.py
+└── tests/                        ← 20 unittest smoke tests (all passing)
+```
+
+## Quick Start
+
+```powershell
+# environment (Windows)
+$env:PYTHONPATH = "src"
+pip install -e .          # or rely on PYTHONPATH for development
+
+# generate synthetic training data (deterministic, seed=42)
+python scripts/generate_synthetic.py
+
+# train all three models
+python -m ATICM.main train --data-dir data/processed/terrain_synth --output-dir models/aticm_synth --epochs 8
+python -m AMIMM.main train --data-dir data/processed/spectral_synth --output-dir models/amimm_synth --epochs 10
+python -m AGSOM.main train --data-dir data/processed/pairs_synth --output-dir models/agsom_synth --epochs 8
+
+# predict with ADFS finding output
+python -m ATICM.main predict --checkpoint models/aticm_synth/best.pt --image <img.png> --finding-output aticm_finding.json
+python -m AMIMM.main predict --checkpoint models/amimm_synth/best.pt --spectrum <spectrum.csv> --finding-output amimm_finding.json
+python -m AGSOM.main predict --checkpoint models/agsom_synth/best.pt --before <b.png> --after <a.png> --finding-output agsom_finding.json
+
+# fuse findings into a Unified Asteroid Data Package
+python -m ADFS.main build --finding aticm_finding.json --finding amimm_finding.json --finding agsom_finding.json --output audp.json
+
+# visualize
+python -m visualization.main report --audp audp.json --output report.html
+python -m visualization.main summary --audp audp.json
+```
+
+## Module Details
+
+### ATICM — Terrain Imaging Classification
+
+- **Input:** RGB images in `train|val/<class>/` layout; classes from `configs/terrain_taxonomy.json` (boulder, crater, ridge, smooth_regolith, fracture).
+- **Model:** 4-block CNN (conv3×3 → BatchNorm → ReLU → maxpool, widths 32→256), global average pool, dropout, linear head. Trained from scratch — no pretrained weights.
+- **Augmentation:** horizontal/vertical flips only (no colour jitter — reflectance may be meaningful).
+- **Outputs:** top-k class predictions; `--finding-output` emits ADFS Finding JSON.
+- **Docs:** `src/ATICM/aticm.md`, `src/ATICM/README.md`.
+
+### AMIMM — Mineral Identification & Mapping
+
+- **Input:** single-spectrum reflectance CSVs (header + one data row, `band_count` columns) in class directories; classes from `configs/mineral_taxonomy.json` (olivine, pyroxene, plagioclase, hydrated_phyllosilicate, carbonate, metal_opx).
+- **Model:** 1-D CNN (`Conv1d(k=7)` blocks, widths 32→256) over `(batch, 1, band_count)` spectra; per-spectrum min-max normalization.
+- **Outputs:** top-k mineral classifications + confidence; `--finding-output` supported.
+- **Docs:** `src/AMIMM/ammim.md`, `src/AMIMM/README.md`.
+
+### AGSOM — Geo Surveillance & Observance
+
+- **Input:** before/after image pairs in `train|val/<change_class>/<pair_id>/{before,after}.<ext>`; classes from `configs/change_events.json` (no_change, dust_migration, micro_impact, mass_movement, exposure_change, anomalous_change).
+- **Model:** Siamese change detector — shared CNN encoder for both images, fusion head on `[before, after, after−before]` features.
+- **Outputs:** change-class predictions; `--finding-output` supported.
+- **Docs:** `src/AGSOM/agsom.md`, `src/AGSOM/README.md`.
+
+### ADFS — Data Fusion & Synchronization
+
+- Canonical `Finding` / `SpatialRegion` schemas (`src/ADFS/records.py`) with `findings_from_predictions` adapters.
+- Fusion (`src/ADFS/fusion.py`): single-linkage spatial clustering (union-find), confidence aggregation, unlocated-findings preservation.
+- `python -m ADFS.main build` writes the AUDP JSON with terrain/spectral/temporal intelligence sections, associations, confidence summary, and provenance.
+- **Docs:** `src/ADFS/adfs.md`, `src/ADFS/README.md`.
+
+### AUDP — Unified Asteroid Data Package
+
+- `src/AUDP/package.py`: `UnifiedAsteroidDataPackage`, `AUDP_FORMAT_VERSION = 1`, `load_audp()` (version-validated), `summarize_audp()`.
+- Self-describing JSON: `format`, `format_version`, `package_id`, `created_utc`, `metadata` (mission/asteroid), three intelligence sections, `associations`, `confidence_summary`, `provenance`.
+
+### Visualization
+
+- `src/visualization/report.py`: dependency-free HTML report — summary cards, per-module findings tables with confidence bars, association table, provenance.
+- `python -m visualization.main report|summary --audp <file>`.
+
+## Data Pipeline
+
+```text
+raw images ──► scripts/prepare_staging.py ──► data/processed/staging/ (PNG + index.csv + contact_sheet.png)
+                                                        │
+                                          human labelling (index.csv label column)
+                                                        │
+                                          sort into train/<class>/ & val/<class>/
+                                                        │
+scripts/generate_synthetic.py ──► data/processed/{terrain,spectral,pairs}_synth/ (labelled, deterministic)
+                                                        │
+                                    manifests (per-file SHA-256 provenance) ──► train ──► checkpoints
+                                                        │
+                                    predict --finding-output ──► ADFS build ──► AUDP ──► report.html
+```
+
+## Testing
+
+```powershell
+python -m unittest discover -s tests -v   # 20 tests, all passing
+```
+
+Coverage: dataset discovery, model forward passes, classification reports, manifest provenance, Finding validation, spatial association, AUDP round-trip, HTML report rendering.
+
+## Current Status & Scientific Boundaries
+
+**Works today (verified end-to-end on synthetic data):** all three models train/evaluate/predict; predict emits ADFS findings; ADFS fuses into AUDP; AUDP loads/summarizes; HTML reports render; manifests provide provenance.
+
+**Limitations:**
+
+- All checkpoints are synthetic smoke tests — ATICM/AMIMM reach ~100% val accuracy because synthetic classes are trivially separable; AGSOM ~83%.
+- ATICM is whole-image classification only — no detection, segmentation, or spatial coordinates (findings land in ADFS's `unlocated` association).
+- AMIMM's spectral format is provisional (single-row CSVs, min-max normalization); real ENVI/PDS products and wavelength calibration are future work.
+- AGSOM lacks registration/photometric normalization — required before real change detection is meaningful.
+- ADFS association is geometric only — no semantic rules, coordinate transforms, or conflict adjudication yet.
+- No real labelled asteroid dataset exists in the repo yet.
+
+## Roadmap
+
+1. **Real data:** PDS OSIRIS-REx/Hayabusa2/Dawn imagery; OVIRS/NIRS3/VIR spectra; RELAB/USGS spectral libraries.
+2. **ATICM v2:** detection/segmentation with spatial footprints.
+3. **AMIMM v2:** authoritative spectral format, calibration, continuum removal, spectral unmixing.
+4. **AGSOM v2:** registration + photometric normalization, per-pixel change maps, trajectory/rotation dynamics.
+5. **ADFS v2:** semantic rules, coordinate-frame transforms, temporal alignment, conflict policies.
+6. **Shared infra:** consolidate loaders/preprocessing into `src/ingestion` and `src/preprocessing`.
+
+## Documentation
+
+- **`docs/ATIMOS_Project_Documentation.docx`** — comprehensive project document (architecture, math, code walkthroughs, synthetic-data results, CLI reference, schemas, glossary). Regenerate: `python scripts/gen_figures.py && python scripts/build_docs.py`.
+- Per-module docs: `src/<MODULE>/<module>.md` and `src/<MODULE>/README.md`.
+- `pyproject.toml` for packaging; `tests/` for the test suite.
+
+## License
+
+Proprietary / research project — all rights reserved unless otherwise stated.
