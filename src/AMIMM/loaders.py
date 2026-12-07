@@ -12,6 +12,7 @@ Expected layout (mirrors ATICM)::
 
 Each ``.csv`` file holds one spectrum: a header row with band column names
 (``b001`` ... ``bNNN``) followed by a single data row of reflectance values.
+
 TODO(amimm-format): confirm the authoritative spectral format before relying
 on this layout; ENVI/PDS products may replace per-spectrum CSVs.
 """

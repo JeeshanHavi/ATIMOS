@@ -142,9 +142,9 @@ def findings_from_predictions(
     """Convert a model ``predict`` output into canonical ADFS findings.
 
     ``predictions`` is the ranked ``[{"class": ..., "confidence": ...}]``
-    list emitted by ATICM/AMIMM/AGSOM predict commands. One finding is
-    created per prediction so alternate classes remain visible to ADFS
-    rather than being discarded.
+    list emitted by the ATICM, AMIMM, and AGSOM ``predict`` commands. One
+    finding is created per prediction so that alternate classes remain
+    visible to ADFS instead of being discarded.
     """
 
     findings: list[Finding] = []

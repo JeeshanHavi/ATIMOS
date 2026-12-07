@@ -175,7 +175,7 @@ def fig_prediction_confidence() -> None:
         ax.grid(alpha=0.3, axis="y")
         for i, v in enumerate(confs):
             ax.text(i, v + 0.02, f"{v:.2f}", ha="center", fontsize=7)
-    fig.suptitle("Top-3 prediction confidencies on held-out synthetic samples", fontsize=12)
+    fig.suptitle("Top-3 prediction confidences on held-out synthetic samples", fontsize=12)
     fig.tight_layout(rect=[0, 0, 1, 0.93])
     fig.savefig(FIGURES / "prediction_confidence.png", dpi=150)
     plt.close(fig)

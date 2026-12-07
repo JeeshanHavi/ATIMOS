@@ -9,7 +9,7 @@
   "device": "cpu",
   "data_config": {
     "root": "data\\processed\\terrain_synth",
-    "image_size": 96,
+    "image_size": 224,
     "batch_size": 16,
     "validation_fraction": 0.2,
     "num_workers": 0,
@@ -29,12 +29,12 @@
     {
       "epoch": 1,
       "train": {
-        "loss": 0.5683053159713745,
-        "accuracy": 0.815,
+        "loss": 0.6298575747013092,
+        "accuracy": 0.825,
         "samples": 200
       },
       "validation": {
-        "loss": 3.547286093831062,
+        "loss": 2.7606755262613296,
         "accuracy": 0.2,
         "samples": 100
       }
@@ -42,25 +42,25 @@
     {
       "epoch": 2,
       "train": {
-        "loss": 0.13259582757949828,
-        "accuracy": 0.985,
+        "loss": 0.23780572474002837,
+        "accuracy": 0.965,
         "samples": 200
       },
       "validation": {
-        "loss": 1.2226729705929755,
-        "accuracy": 0.57,
+        "loss": 1.4501622474193574,
+        "accuracy": 0.6,
         "samples": 100
       }
     },
     {
       "epoch": 3,
       "train": {
-        "loss": 0.08514556795358658,
+        "loss": 0.15264145016670227,
         "accuracy": 0.99,
         "samples": 200
       },
       "validation": {
-        "loss": 0.4669020729511976,
+        "loss": 0.8816921138763427,
         "accuracy": 0.8,
         "samples": 100
       }
@@ -68,70 +68,70 @@
     {
       "epoch": 4,
       "train": {
-        "loss": 0.06949900448322296,
-        "accuracy": 0.99,
+        "loss": 0.09691070646047592,
+        "accuracy": 1.0,
         "samples": 200
       },
       "validation": {
-        "loss": 0.7925911002978683,
-        "accuracy": 0.8,
+        "loss": 0.08025749273598194,
+        "accuracy": 1.0,
         "samples": 100
       }
     },
     {
       "epoch": 5,
       "train": {
-        "loss": 0.199394358843565,
-        "accuracy": 0.955,
+        "loss": 0.09440504178404809,
+        "accuracy": 0.99,
         "samples": 200
       },
       "validation": {
-        "loss": 0.1847067170387527,
-        "accuracy": 0.91,
+        "loss": 0.0728150736540556,
+        "accuracy": 0.98,
         "samples": 100
       }
     },
     {
       "epoch": 6,
       "train": {
-        "loss": 0.12124818876385689,
-        "accuracy": 0.97,
+        "loss": 0.06174641966819763,
+        "accuracy": 1.0,
         "samples": 200
       },
       "validation": {
-        "loss": 4.037487621726468,
-        "accuracy": 0.67,
+        "loss": 0.024565190246794374,
+        "accuracy": 0.99,
         "samples": 100
       }
     },
     {
       "epoch": 7,
       "train": {
-        "loss": 0.06338554963469506,
-        "accuracy": 0.985,
+        "loss": 0.06018134579062462,
+        "accuracy": 1.0,
         "samples": 200
       },
       "validation": {
-        "loss": 0.21037234742194413,
-        "accuracy": 0.92,
+        "loss": 0.023434686223044992,
+        "accuracy": 1.0,
         "samples": 100
       }
     },
     {
       "epoch": 8,
       "train": {
-        "loss": 0.046450273990631105,
-        "accuracy": 0.985,
+        "loss": 0.04464852198958397,
+        "accuracy": 0.995,
         "samples": 200
       },
       "validation": {
-        "loss": 0.008473833184689283,
+        "loss": 0.032039005840197206,
         "accuracy": 1.0,
         "samples": 100
       }
     }
   ],
-  "best_checkpoint": "models\\aticm_synth\\best.pt",
+  "best_checkpoint": "C:\\Users\\jeesh\\Desktop\\Reju\\ATIMOS\\models\\aticm_synth\\best.pt",
   "evaluation": {
     "samples": 100,
     "accuracy": 1.0,

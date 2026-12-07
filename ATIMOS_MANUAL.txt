@@ -1,0 +1,191 @@
+================================================================
+ATIMOS — OPERATOR MANUAL
+================================================================
+
+This manual describes how to set up, run, and operate the ATIMOS
+codebase. All commands assume Windows PowerShell and are run from
+the repository root:  C:\Users\jeesh\Desktop\Reju\ATIMOS
+
+----------------------------------------------------------------
+1. ONE-TIME SETUP
+----------------------------------------------------------------
+
+Requirements: Python 3.10+ (project verified on 3.14).
+
+Install dependencies:
+
+    pip install -e .
+
+or, for development without installing:
+
+    $env:PYTHONPATH = "src"
+
+Required packages: numpy, Pillow, torch, torchvision.
+Optional (docs only): matplotlib, python-docx.
+
+Verify everything works:
+
+    python -m unittest discover -s tests
+
+Expected output:  "Ran 20 tests ... OK"
+
+----------------------------------------------------------------
+2. QUICK START — FULL DEMO (synthetic data)
+----------------------------------------------------------------
+
+Step 1 — Generate synthetic training data (deterministic):
+
+    python scripts/generate_synthetic.py
+
+Creates:
+    data/processed/terrain_synth/   (5 terrain classes, 100/class)
+    data/processed/spectral_synth/  (6 mineral classes, 100/class)
+    data/processed/pairs_synth/     (6 change classes, 100/class)
+
+Step 2 — Train the three models:
+
+    python -m ATICM.main train --data-dir data/processed/terrain_synth --output-dir models/aticm_synth --epochs 8
+    python -m AMIMM.main train --data-dir data/processed/spectral_synth --output-dir models/amimm_synth --epochs 10
+    python -m AGSOM.main train --data-dir data/processed/pairs_synth --output-dir models/agsom_synth --epochs 8
+
+Each writes to <output-dir>:
+    best.pt          — best-validation checkpoint
+    last.pt          — final-epoch checkpoint
+    metrics.json     — per-epoch train/val loss & accuracy
+    evaluation.json  — per-class P/R/F1 + confusion matrix (after evaluate)
+
+Step 3 — Predict and emit ADFS findings:
+
+    python -m ATICM.main predict --checkpoint models/aticm_synth/best.pt --image <image.png> --top-k 3 --finding-output aticm_finding.json
+    python -m AMIMM.main predict --checkpoint models/amimm_synth/best.pt --spectrum <spectrum.csv> --band-count 64 --finding-output amimm_finding.json
+    python -m AGSOM.main predict --checkpoint models/agsom_synth/best.pt --before <before.png> --after <after.png> --finding-output agsom_finding.json
+
+Step 4 — Fuse findings into a Unified Asteroid Data Package:
+
+    python -m ADFS.main build --finding aticm_finding.json --finding amimm_finding.json --finding agsom_finding.json --output audp.json
+
+Optional metadata files can be attached:
+    --mission-metadata mission.json --asteroid-metadata asteroid.json
+
+Step 5 — Visualize:
+
+    python -m visualization.main report  --audp audp.json --output report.html
+    python -m visualization.main summary --audp audp.json
+
+Open report.html in any browser.
+
+----------------------------------------------------------------
+3. PROCESSING REAL (UNLABELLED) IMAGES
+----------------------------------------------------------------
+
+To normalize raw asteroid images into a labelling staging area:
+
+    python scripts/prepare_staging.py --source data/raw/terrain_img --output data/processed/staging
+
+This creates:
+    data/processed/staging/images/     — normalized PNGs
+    data/processed/staging/index.csv   — provenance + label columns
+    data/processed/staging/contact_sheet.png — thumbnail grid for labelling
+
+Labelling workflow:
+  1. Open contact_sheet.png and index.csv.
+  2. Fill the "label" column with a taxonomy class
+     (boulder | crater | ridge | smooth_regolith | fracture).
+  3. Copy files into the training layout:
+         data/processed/terrain/train/<label>/   (and val/<label>/)
+  4. Build the provenance manifest:
+         python -m ATICM.main manifest --data-dir data/processed/terrain
+  5. Train as in Section 2.
+
+NOTE: ATICM requires at least 2 classes to train.
+
+----------------------------------------------------------------
+4. MODULE REFERENCE
+----------------------------------------------------------------
+
+ATICM — terrain image classifier
+    python -m ATICM.main manifest   --data-dir <dir> [--taxonomy configs/terrain_taxonomy.json] [--metadata-csv meta.csv] [--output manifest.json]
+    python -m ATICM.main train      --data-dir <dir> [--output-dir models/aticm] [--epochs 15] [--batch-size 16] [--image-size 224] [--validation-fraction 0.2] [--learning-rate 0.001] [--weight-decay 0.0001] [--base-channels 32] [--dropout 0.25] [--device auto] [--num-workers 0] [--seed 42]
+    python -m ATICM.main evaluate   --checkpoint <best.pt> --data-dir <dir> [--output evaluation.json] [--batch-size 16] [--validation-fraction 0.2] [--device auto] [--num-workers 0] [--seed 42]
+    python -m ATICM.main predict    --checkpoint <best.pt> --image <img> [--top-k 3] [--device auto] [--finding-output findings.json]
+
+AMIMM — spectral mineral classifier
+    Same command set; spectra are single-row reflectance CSVs.
+    train/evaluate use --band-count (default 64) instead of --image-size.
+    predict uses --spectrum <file.csv> or --spectra-csv <multi-row.csv>.
+    Taxonomy: configs/mineral_taxonomy.json
+
+AGSOM — temporal change detector
+    Same command set; data is before/after image pairs.
+    predict requires --before <img> and --after <img>.
+    Taxonomy: configs/change_events.json
+
+ADFS — fusion
+    python -m ADFS.main build --finding <f1.json> [--finding <f2.json> ...] --output audp.json [--mission-metadata m.json] [--asteroid-metadata a.json]
+
+AUDP — package utilities (library only)
+    from AUDP.package import load_audp, summarize_audp
+    python -c "import sys; sys.path.insert(0,'src'); from AUDP.package import load_audp, summarize_audp; import json; print(json.dumps(summarize_audp(load_audp('audp.json')), indent=2))"
+
+Visualization
+    python -m visualization.main report  --audp audp.json [--output report.html]
+    python -m visualization.main summary --audp audp.json
+
+----------------------------------------------------------------
+5. DATA FORMATS
+----------------------------------------------------------------
+
+ATICM images : RGB files (PNG/JPG/...) under train/<class>/ and val/<class>/
+AMIMM spectra: CSV with header + exactly one data row of reflectance values
+AGSOM pairs : <pair_id>/before.<ext> and <pair_id>/after.<ext> under train/<change_class>/
+Taxonomies : configs/*.json — {"classes":[{"id","name","description","parent"}], "version", "notes"}
+Findings   : JSON records {finding_id, module, kind, label, confidence, spatial, source_ref, observed_at, raw_output}
+AUDP       : JSON, format_version 1 — see src/AUDP/package.py
+
+----------------------------------------------------------------
+6. TESTING & DOCS
+----------------------------------------------------------------
+
+    python -m unittest discover -s tests -v      # 20 tests
+
+Regenerate documentation figures + docx:
+
+    python scripts/gen_figures.py
+    python scripts/build_docs.py
+    # output: docs/ATIMOS_Project_Documentation.docx
+
+----------------------------------------------------------------
+7. IMPORTANT LIMITATIONS (READ BEFORE REAL USE)
+----------------------------------------------------------------
+
+- All pretrained-looking checkpoints in models/*_synth/ were trained on
+  SYNTHETIC data. They demonstrate the pipeline works; they do NOT make
+  scientifically valid classifications of real asteroid data.
+- ATICM classifies whole images only — no object locations/spatial coords.
+- AMIMM expects a provisional single-row CSV spectral format, not calibrated
+  ENVI/PDS products.
+- AGSOM has no image-registration step; real multi-epoch pairs will mostly
+  produce nuisance (lighting/pointing) differences until that is added.
+- Findings without spatial regions are grouped by ADFS under "unlocated".
+
+----------------------------------------------------------------
+8. TROUBLESHOOTING
+----------------------------------------------------------------
+
+"import torch" fails / WinError 126:
+    Reinstall cleanly:  pip uninstall -y torch torchvision && pip install torch torchvision
+
+"DatasetLayoutError" / "requires at least two classes":
+    Check the data directory has train/<class>/ subfolders with >=2 classes.
+
+Training is very slow on CPU:
+    Reduce --epochs/--batch-size, or use a smaller --image-size.
+    --device cuda is automatic if a CUDA GPU + drivers are present.
+
+PYTHONPATH errors:
+    Run from repo root with $env:PYTHONPATH = "src", or pip install -e .
+
+================================================================
+End of manual. For architecture details see README.md and
+docs/ATIMOS_Project_Documentation.docx.
+================================================================

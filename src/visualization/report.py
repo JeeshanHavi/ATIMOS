@@ -1,7 +1,7 @@
 """Render an AUDP payload as a self-contained HTML report.
 
 No external dependencies: the report is a single HTML file with inline CSS,
- suitable for opening in any browser or archiving with the AUDP JSON.
+suitable for opening in any browser or archiving alongside the AUDP JSON.
 """
 
 from __future__ import annotations
