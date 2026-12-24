@@ -16,6 +16,8 @@ ATIMOS is designed around the idea that asteroid exploration data should not be 
 
 The platform is intended to transform heterogeneous asteroid observations into structured, spatially aware, and scientifically traceable information.
 
+![ATIMOS architecture diagram](docs/jeeshanhavi-atimos-diagram.png)
+
 ---
 
 # Core Architecture
